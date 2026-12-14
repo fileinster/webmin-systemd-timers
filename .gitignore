@@ -1,0 +1,5 @@
+/dist/
+/.webmin-src/
+*~
+*.swp
+.DS_Store
