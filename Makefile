@@ -29,7 +29,7 @@ lint: $(WEBMIN_SRC)/WebminCore.pm
 
 dist:
 	@mkdir -p dist
-	tar --owner=0 --group=0 --sort=name \
+	tar --owner=0 --group=0 --sort=name --mode=go-w \
 	    --exclude='*~' --exclude='.*' \
 	    -czf $(DIST) $(MODULE)
 	@echo "Built $(DIST)"
