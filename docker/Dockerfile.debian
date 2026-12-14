@@ -7,7 +7,7 @@ FROM ${BASE}
 ENV container=docker DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends systemd systemd-sysv dbus \
+ && apt-get install -y --no-install-recommends systemd systemd-sysv dbus libpam-systemd \
         curl ca-certificates perl util-linux procps \
  && curl -fsSL -o /tmp/setup-repos.sh \
         https://raw.githubusercontent.com/webmin/webmin/master/setup-repos.sh \
@@ -18,7 +18,8 @@ RUN apt-get update \
 COPY docker/dev-setup.sh /usr/local/sbin/dev-setup.sh
 COPY docker/dev-setup.service /etc/systemd/system/dev-setup.service
 RUN chmod 755 /usr/local/sbin/dev-setup.sh \
- && systemctl enable dev-setup.service webmin.service
+ && systemctl enable dev-setup.service webmin.service \
+ && rm -f /var/webmin/miniserv.pid
 
 STOPSIGNAL SIGRTMIN+3
 CMD ["/sbin/init"]

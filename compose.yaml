@@ -1,5 +1,6 @@
 # Development environments: Webmin with systemd, and this module mounted
-# from the working tree. See CONTRIBUTING.md.
+# from the working tree, for Docker Compose users. docker/run-dev.sh does
+# the same without Compose, and works with Podman. See CONTRIBUTING.md.
 #
 #   docker compose up -d --build debian    # https://localhost:10000
 #   docker compose up -d --build rocky8    # https://localhost:10001

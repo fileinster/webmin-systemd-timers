@@ -9,6 +9,9 @@ for d in /usr/share/webmin /usr/libexec/webmin; do
 done
 [ -n "$ROOT" ] || { echo "Webmin not found" >&2; exit 1; }
 
+# A pidfile left over from building the image stops Webmin starting
+rm -f /var/webmin/miniserv.pid
+
 # The module source is mounted at /src
 ln -sfn /src "$ROOT/$MOD"
 
@@ -25,6 +28,9 @@ rm -f /etc/webmin/module.infos.cache /var/webmin/module.infos.cache
 # Login for local development only (the port is bound to localhost)
 "$ROOT/changepass.pl" /etc/webmin root "${WEBMIN_PASSWORD:-webmin-dev}" \
 	>/dev/null
+# changepass.pl restarts Webmin; leave starting it to webmin.service
+/etc/webmin/stop >/dev/null 2>&1 || true
+rm -f /var/webmin/miniserv.pid
 
 # A regular user, so per-user timers can be tried out
 if ! id alice >/dev/null 2>&1; then
