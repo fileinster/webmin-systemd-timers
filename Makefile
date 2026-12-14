@@ -3,7 +3,8 @@
 #   make test     run the unit tests
 #   make lint     check every script compiles (needs a Webmin source tree,
 #                 fetched to .webmin-src on first use)
-#   make dist     build dist/systemd-timers-<version>.wbm.gz
+#   make dist     build dist/systemd-timers-<version>.wbm.gz, and a copy
+#                 named dist/systemd-timers.wbm.gz
 
 MODULE   := systemd-timers
 VERSION  := $(shell sed -n 's/^version=//p' $(MODULE)/module.info)
@@ -32,7 +33,9 @@ dist:
 	tar --owner=0 --group=0 --sort=name --mode=go-w \
 	    --exclude='*~' --exclude='.*' \
 	    -czf $(DIST) $(MODULE)
-	@echo "Built $(DIST)"
+	@# A copy without the version, for the permanent "latest" download URL
+	cp $(DIST) dist/$(MODULE).wbm.gz
+	@echo "Built $(DIST) and dist/$(MODULE).wbm.gz"
 
 clean:
 	rm -rf dist

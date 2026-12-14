@@ -31,7 +31,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make test dist
-      - name: Attach package to the release
+      # Both the versioned package and systemd-timers.wbm.gz are attached.
+      # The latter gives a permanent URL for installing the latest release:
+      # https://github.com/<owner>/<repo>/releases/latest/download/systemd-timers.wbm.gz
+      - name: Attach packages to the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "${{ needs.release-please.outputs.tag_name }}" dist/*.wbm.gz
