@@ -749,7 +749,10 @@ if ($s->{'type'} eq 'system') {
 	$cmd .= "-u ".quotemeta($svc);
 	}
 else {
-	$cmd .= "--user-unit ".quotemeta($svc)." _UID=".int($s->{'uid'});
+	# Not --user-unit, which also matches on the caller's own UID
+	my $uid = int($s->{'uid'});
+	my $q = quotemeta($svc);
+	$cmd .= "_UID=$uid _SYSTEMD_USER_UNIT=$q + _UID=$uid USER_UNIT=$q";
 	}
 my ($out, $err) = ('', '');
 &execute_command($cmd, undef, \$out, \$err, 0, 1);
@@ -838,7 +841,7 @@ sub when_html
 {
 my ($t) = @_;
 return "<span style='color:#777'>-</span>" if (!$t);
-return "<span title='".&html_escape(&make_date($t))."'>".
+return "<span title='".&html_escape(&date_plain($t))."'>".
        &html_escape(&relative_time($t))."</span>";
 }
 
@@ -850,6 +853,24 @@ my $o = $t->{'origin'};
 my $l = $text{'origin_'.$o} || $o;
 $l = $text{'origin_vendor_override'} if ($o eq 'vendor' && $t->{'overridden'});
 return $l;
+}
+
+# date_html(epoch) -> date for display. Some themes return HTML from
+# make_date, so it is not escaped.
+sub date_html
+{
+my ($t) = @_;
+return &make_date($t);
+}
+
+# date_plain(epoch) -> date as plain text, eg. for tooltips
+sub date_plain
+{
+my ($t) = @_;
+my $d = &make_date($t);
+$d =~ s/<[^>]*>//g;
+return &html_unescape($d) if (defined(&html_unescape));
+return $d;
 }
 
 # alert_box(message, class) -> HTML alert, on any Webmin version
@@ -1001,7 +1022,7 @@ $rv .= " <tt style='color:#777'>".&html_escape($r->{'normalized'})."</tt>"
 my @n = @{$r->{'next'}};
 if (@n) {
 	$rv .= "<br>".$text{'cal_nextruns'}." ".
-	       join(", ", map { &html_escape(&make_date($_)) } @n);
+	       join(", ", map { &date_html(($_)) } @n);
 	}
 else {
 	$rv .= "<br>".$text{'cal_nonext'};

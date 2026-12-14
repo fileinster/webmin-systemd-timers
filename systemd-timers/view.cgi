@@ -53,12 +53,12 @@ print &ui_table_row($text{'view_sched'},
 if ($t->{'running'}) {
 	print &ui_table_row($text{'view_next'},
 		$t->{'next'} ? &html_escape(&relative_time($t->{'next'}))." (".
-			       &html_escape(&make_date($t->{'next'})).")"
+			       &date_html(($t->{'next'})).")"
 			     : "<i>".$text{'view_nonext'}."</i>");
 	my $last = &result_html($t);
 	my $when = $t->{'run_start'} || $t->{'last'};
 	$last .= "<br><small>".&text('view_started',
-		&html_escape(&make_date($when)))."</small>" if ($when);
+		&date_html(($when)))."</small>" if ($when);
 	if ($t->{'run_start'} && $t->{'run_end'} &&
 	    $t->{'run_end'} >= $t->{'run_start'}) {
 		$last .= "<small>, ".&text('view_took', &html_escape(
