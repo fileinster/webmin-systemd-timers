@@ -68,39 +68,72 @@ if ($t->{'running'}) {
 	print &ui_table_row($text{'view_last'}, $last);
 	}
 
-# What it runs
-my $svc = $t->{'service'};
-my $what = "<tt>".&html_escape($svc)."</tt>";
-if (defined($t->{'command'})) {
-	$what = "<pre style='margin:0;white-space:pre-wrap'>".
-		&html_escape($t->{'command'})."</pre>";
-	}
-elsif ($t->{'exec'} && @{$t->{'exec'}}) {
-	$what .= "<pre style='margin:0;white-space:pre-wrap'>".
-		 join("\n", map { &html_escape($_) } @{$t->{'exec'}}).
-		 "</pre>";
-	}
-elsif (!$t->{'service_path'}) {
-	$what .= " <span style='color:#c00'>".$text{'view_nosvc'}."</span>";
-	}
-print &ui_table_row($text{'view_runs'}, $what);
-if ($t->{'service_effective'}) {
-	my $user = ($t->{'service_effective'}->{'Service/User'} || [])->[-1];
-	print &ui_table_row($text{'view_user'},
-		&html_escape($user || ($s->{'type'} eq 'user' ?
-			$s->{'user'} : 'root')));
-	}
-
+print &ui_table_row($text{'view_runs'},
+	"<a href='#service'><tt>".&html_escape($t->{'service'})."</tt></a>".
+	(!$t->{'service_path'} ? " <span style='color:#c00'>".
+				 $text{'view_nosvc'}."</span>" : ""));
 print &ui_table_row($text{'view_origin'}, &origin_label($t));
 
 # Files that define this timer
 my @files;
-foreach my $f ($t->{'path'}, @{$t->{'dropins'}}, $t->{'service_path'}) {
+foreach my $f ($t->{'path'}, @{$t->{'dropins'}}) {
 	next if (!$f);
 	push(@files, "<tt>".&html_escape($f)."</tt>");
 	}
 print &ui_table_row($text{'view_files'}, join("<br>", @files) || '-');
 
+print &ui_table_end();
+
+# The service that the timer starts
+my $svc = $t->{'service'};
+my $se = $t->{'service_effective'} || { };
+my $sv = sub { my $l = $se->{'Service/'.$_[0]} || []; return $l->[$#$l] };
+print "<a name='service'></a>";
+print &ui_table_start(&text('view_svcheader', "<tt>".&html_escape($svc).
+			    "</tt>"), "width=100%", 2);
+print &ui_table_row(undef, "<small>".
+	($t->{'service_created_by_module'} ? $text{'view_svcmodule'} :
+	 $t->{'service_origin'} eq 'local' ? $text{'view_svclocal'} :
+	 $t->{'service_path'} ? $text{'view_svcvendor'} : $text{'view_nosvc'}).
+	"</small>", 2);
+if (defined($t->{'command'})) {
+	print &ui_table_row($text{'view_command'},
+		"<pre style='margin:0;white-space:pre-wrap'>".
+		&html_escape($t->{'command'})."</pre>", 2);
+	}
+elsif ($t->{'exec'} && @{$t->{'exec'}}) {
+	print &ui_table_row($text{'view_execstart'},
+		"<pre style='margin:0;white-space:pre-wrap'>".
+		join("\n", map { &html_escape($_) } @{$t->{'exec'}}).
+		"</pre>", 2);
+	}
+if ($t->{'service_path'}) {
+	my $user = $sv->('User');
+	print &ui_table_row($text{'view_user'},
+		&html_escape($user || ($s->{'type'} eq 'user' ?
+			$s->{'user'} : 'root')).
+		($sv->('Group') ? " (".$text{'view_group'}." ".
+				  &html_escape($sv->('Group')).")" : ""));
+	print &ui_table_row($text{'edit_workdir'},
+		$sv->('WorkingDirectory') ?
+		"<tt>".&html_escape($sv->('WorkingDirectory'))."</tt>" : "/");
+	my @env = map { &env_decode($_) } @{$se->{'Service/Environment'}||[]};
+	if (@env) {
+		print &ui_table_row($text{'edit_env'},
+			join("<br>", map { "<tt>".&html_escape(
+				"$_->[0]=$_->[1]")."</tt>" } @env));
+		}
+	if ($sv->('TimeoutStartSec')) {
+		print &ui_table_row($text{'edit_timeout'},
+			&html_escape($sv->('TimeoutStartSec')));
+		}
+	if (defined($sv->('Nice')) && $sv->('Nice') ne '') {
+		print &ui_table_row($text{'edit_nice'},
+			&html_escape($sv->('Nice')));
+		}
+	print &ui_table_row($text{'view_svcfile'},
+		"<tt>".&html_escape($t->{'service_path'})."</tt>");
+	}
 print &ui_table_end();
 
 # Actions
@@ -117,6 +150,15 @@ if ($ed && $t->{'running'}) {
 		$ed eq 'edit' ? $text{'view_editdesc'}
 			      : $text{'view_editoverdesc'},
 		$hid);
+	}
+if (&service_editable($t) && $ed eq 'edit' && $t->{'running'}) {
+	print &ui_buttons_row("edit.cgi", $text{'view_editsvc'},
+		$text{'view_editsvcdesc'}, $hid.&ui_hidden("focus", "service"));
+	}
+elsif ($t->{'service_origin'} eq 'local' && $t->{'service_path'}) {
+	print &ui_buttons_row("edit_file.cgi", $text{'view_editsvc'},
+		$text{'view_editsvcrawdesc'},
+		$hid.&ui_hidden("file", "service"));
 	}
 if ($t->{'running'}) {
 	my $uf = $t->{'unitfile'} || '';

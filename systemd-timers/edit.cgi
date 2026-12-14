@@ -52,7 +52,8 @@ print &ui_table_start($text{'edit_basics'}, "width=100%", 2);
 if ($mode eq 'new') {
 	print &ui_table_row(&hlink($text{'edit_name'}, "name"),
 		&ui_textbox("name", $v{'name'}, 40, 0, undef,
-			    "placeholder='".$text{'edit_name_ph'}."'").
+			    "placeholder='".$text{'edit_name_ph'}."' ".
+			    "oninput='stNameChanged(this)'").
 		"<br><small>".$text{'edit_name_hint'}."</small>");
 	}
 else {
@@ -71,6 +72,7 @@ print &ui_table_end();
 ############################################################################
 # What to run
 ############################################################################
+print "<a name='service'></a>";
 print &ui_table_start($text{'edit_what'}, "width=100%", 2);
 if ($mode eq 'override') {
 	print &ui_table_row($text{'view_runs'},
@@ -80,6 +82,20 @@ if ($mode eq 'override') {
 else {
 	my @svcs = &list_services($s);
 	my $cmdfields = &ui_table_start(undef, "width=100%", 2);
+	# Say which service holds the command
+	my $svcnote;
+	if ($t && &service_editable($t)) {
+		$svcnote = &text('edit_svcnote_edit',
+			"<tt>".&html_escape($t->{'service'})."</tt>");
+		}
+	else {
+		my $n = $v{'name'} ne '' ? $v{'name'} : $text{'edit_name_ph2'};
+		$n = $t->{'base'} if ($t);
+		$svcnote = &text('edit_svcnote_new',
+			"<tt><span id='st-svcname'>".&html_escape($n).
+			"</span>.service</tt>");
+		}
+	$cmdfields .= &ui_table_row(undef, "<small>$svcnote</small>", 2);
 	$cmdfields .= &ui_table_row($text{'edit_command'},
 		&ui_textarea("command", $v{'command'}, 4, 70, undef, 0,
 			     "style='font-family:monospace;width:100%' ".
@@ -226,6 +242,13 @@ if ($mode eq 'edit') {
 	}
 print &ui_hidden_table_end("advanced");
 
+if ($in{'focus'} eq 'service') {
+	# Opened with "Edit service": go straight to that part of the form
+	print "<script type='text/javascript'>",
+	      "setTimeout(function() { var a = document.getElementsByName(",
+	      "'service')[0]; if (a) { a.scrollIntoView(); } }, 200);",
+	      "</script>\n";
+	}
 print &ui_form_end([ [ undef, $mode eq 'new' ? $text{'edit_create'}
 					     : $text{'edit_save'} ] ]);
 

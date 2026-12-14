@@ -89,3 +89,12 @@ stDebounce('span' + input.name, function() {
 		.catch(function() { });
 	});
 }
+
+function stNameChanged(input)
+{
+var out = document.getElementById('st-svcname');
+if (out) {
+	var n = input.value.replace(/^\s+|\s+$/g, '').replace(/\.timer$/, '');
+	out.textContent = n || out.getAttribute('data-ph') || 'name';
+	}
+}
