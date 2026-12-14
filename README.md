@@ -11,9 +11,10 @@ syntax.
   pick a schedule, done. The matching `.service` file is written for you.
   Or point a timer at a service that already exists.
 - **Schedules you can trust**: choose a preset (every few minutes, hourly,
-  daily, weekly, monthly, yearly) or type any calendar expression. Every
-  schedule is checked by `systemd-analyze` as you type, with the next five
-  run times shown.
+  daily, weekly, monthly, yearly), paste a **cron schedule** such as
+  `*/15 9-17 * * 1-5` to have it converted, or type any calendar
+  expression. Every schedule is checked by `systemd-analyze` as you type,
+  with the next five run times shown.
 - **Every timer option**: calendar and relative triggers (after boot,
   repeat every N after the last run, ...), catch-up of missed runs,
   random delays, accuracy, waking from suspend, and more. Options the

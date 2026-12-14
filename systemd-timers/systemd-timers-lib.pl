@@ -943,7 +943,7 @@ my $rv = "<div class='st-calrow' data-idx='$i' style='margin-bottom:10px;".
 	 ">";
 $rv .= &ui_select("cal_preset_$i", $p,
 	[ map { [ $_, $text{'preset_'.$_} ] }
-	  qw(minutes hourly daily weekly monthly yearly custom) ],
+	  qw(minutes hourly daily weekly monthly yearly cron custom) ],
 	1, 0, 0, 0, $ch);
 
 # Every N minutes
@@ -988,6 +988,13 @@ $rv .= "<span".$show->('daily', 'weekly', 'monthly', 'yearly')."> ".
 		   "placeholder='HH:MM' $in").
        "</span>";
 
+# Cron line, converted to calendar expressions when saved
+$rv .= "<span".$show->('cron')."> ".
+       &ui_textbox("cal_cron_$i", $f->{'cron'}, 30, 0, undef,
+		   "placeholder='".$text{'builder_cron_ph'}."' ".
+		   "style='font-family:monospace' $in").
+       "</span>";
+
 # Raw expression
 $rv .= "<span".$show->('custom')."> ".
        &ui_textbox("cal_expr_$i", $p eq 'custom' ? $f->{'expr'} : '', 40, 0,
@@ -1001,8 +1008,7 @@ $rv .= " ".&ui_button($text{'builder_remove'}, undef, 0,
 # Preview of when it will run
 my $preview = '';
 if (!$tmpl) {
-	my $e = &builder_to_calendar($f);
-	$preview = &calendar_preview_html($e ? &analyze_calendar($e) : undef);
+	$preview = &calendar_preview_for($f);
 	}
 $rv .= "<div class='st-preview' style='margin:4px 0 0 4px'>".
        $preview."</div>";
@@ -1010,11 +1016,40 @@ $rv .= "</div>\n";
 return $rv;
 }
 
-# calendar_preview_html(&analyze-result) -> HTML describing a schedule
+# calendar_preview_for(&builder-fields) -> preview HTML for one schedule row
+sub calendar_preview_for
+{
+my ($f) = @_;
+my @exprs = &builder_to_calendars($f);
+if (!@exprs) {
+	return &calendar_preview_html(undef,
+		$f->{'preset'} eq 'cron' ? &cron_error() : undef);
+	}
+my @r = map { &analyze_calendar($_) } @exprs;
+my ($bad) = grep { $_->{'error'} } @r;
+return &calendar_preview_html($bad) if ($bad);
+return &calendar_preview_html($r[0], undef, $f->{'preset'} eq 'cron')
+	if (@r == 1);
+
+# Two expressions from one cron line: merge them
+my %next = map { $_ => 1 } map { @{$_->{'next'}} } @r;
+my @n = sort { $a <=> $b } keys %next;
+@n = @n[0..4] if (@n > 5);
+my $desc = join(' '.$text{'cal_or'}.' ',
+		map { lcfirst($_->{'description'} || $_->{'normalized'}) } @r);
+return &calendar_preview_html({ 'description' => ucfirst($desc),
+				'normalized' => join(', ', map {
+					$_->{'normalized'} } @r),
+				'next' => \@n }, undef, 1);
+}
+
+# calendar_preview_html(&analyze-result, [error], [converted])
+# -> HTML describing a schedule
 sub calendar_preview_html
 {
-my ($r) = @_;
-return "<small style='color:#c00'>".$text{'cal_eincomplete'}."</small>"
+my ($r, $err, $converted) = @_;
+return "<small style='color:#c00'>&#10007; ".
+       &html_escape($err || $text{'cal_eincomplete'})."</small>"
 	if (!$r);
 if ($r->{'error'}) {
 	return "<small style='color:#c00'>&#10007; ".
@@ -1022,8 +1057,14 @@ if ($r->{'error'}) {
 	}
 my $rv = "<small>&#10003; <b>".
 	 &html_escape($r->{'description'} || $r->{'normalized'})."</b>";
-$rv .= " <tt style='color:#777'>".&html_escape($r->{'normalized'})."</tt>"
-	if ($r->{'description'});
+if ($converted) {
+	$rv .= " <span style='color:#777'>".$text{'cal_converted'}." <tt>".
+	       &html_escape($r->{'normalized'})."</tt></span>";
+	}
+elsif ($r->{'description'}) {
+	$rv .= " <tt style='color:#777'>".&html_escape($r->{'normalized'}).
+	       "</tt>";
+	}
 my @n = @{$r->{'next'}};
 if (@n) {
 	$rv .= "<br>".$text{'cal_nextruns'}." ".

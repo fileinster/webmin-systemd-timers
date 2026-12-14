@@ -12,8 +12,5 @@ if (defined($in{'span'})) {
 
 my %f = %in;
 $f{'days'} = [ split(/\0/, $in{'days'} || '') ];
-my $expr = &builder_to_calendar(\%f);
-my $r = $expr ? &analyze_calendar($expr) : undef;
-&print_json({ 'expr' => $expr,
-	      'ok' => $r && !$r->{'error'} ? 1 : 0,
-	      'html' => &calendar_preview_html($r) });
+&print_json({ 'exprs' => [ &builder_to_calendars(\%f) ],
+	      'html' => &calendar_preview_for(\%f) });

@@ -45,16 +45,19 @@ my $n = 0;
 foreach my $i (@idx) {
 	$n++;
 	my %f = map { $_ => $in{"cal_${_}_$i"} }
-		    qw(preset every minute time mday month expr);
+		    qw(preset every minute time mday month expr cron);
 	$f{'days'} = [ split(/\0/, $in{"cal_days_$i"} || '') ];
 	next if ($f{'preset'} eq 'custom' && $f{'expr'} !~ /\S/);
-	my $expr = &builder_to_calendar(\%f);
-	$expr || &error(&text('save_ecalrow', $n,
-			      $text{'save_ecal_'.$f{'preset'}} || ''));
-	my $r = &analyze_calendar($expr, 1);
-	$r->{'error'} && &error(&text('save_ecal', &html_escape($expr),
-				      &html_escape($r->{'error'})));
-	push(@cal, $expr);
+	my @exprs = &builder_to_calendars(\%f);
+	@exprs || &error(&text('save_ecalrow', $n,
+			$f{'preset'} eq 'cron' ? &html_escape(&cron_error()) :
+			$text{'save_ecal_'.$f{'preset'}} || ''));
+	foreach my $expr (@exprs) {
+		my $r = &analyze_calendar($expr, 1);
+		$r->{'error'} && &error(&text('save_ecal',
+			&html_escape($expr), &html_escape($r->{'error'})));
+		push(@cal, $expr);
+		}
 	}
 $want{'Timer/OnCalendar'} = \@cal;
 
