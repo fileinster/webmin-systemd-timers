@@ -1,0 +1,6 @@
+user_timers=1
+min_uid=1000
+default_persistent=1
+log_lines=200
+view_log_lines=15
+shell=/bin/sh

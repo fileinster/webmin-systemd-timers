@@ -1,0 +1,15 @@
+<header>System and user timers</header>
+
+<p><b>System</b> timers are run by the system's service manager. They start at
+boot and run whether or not anyone is logged in. Their jobs run as root unless
+you choose another user.</p>
+
+<p><b>User</b> timers belong to one user, are stored in their home directory
+(<tt>~/.config/systemd/user</tt>), and always run as that user. Normally they
+only run while the user is logged in. Turning on <b>lingering</b> for the user
+keeps their service manager running at all times, so their timers run even
+when they are logged out.</p>
+
+<p>Which users are listed can be changed in the module configuration.</p>
+
+<footer>
