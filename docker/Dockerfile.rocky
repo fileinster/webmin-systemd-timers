@@ -4,7 +4,7 @@ FROM ${BASE}
 
 ENV container=docker
 
-RUN dnf install -y systemd curl perl util-linux procps-ng \
+RUN dnf install -y systemd curl perl util-linux procps-ng iproute \
  && curl -fsSL -o /tmp/setup-repos.sh \
         https://raw.githubusercontent.com/webmin/webmin/master/setup-repos.sh \
  && sh /tmp/setup-repos.sh -f \
