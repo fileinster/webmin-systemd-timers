@@ -318,7 +318,7 @@ my $mono = $p->{'NextElapseUSecMonotonic'};
 if (defined($mono) && $mono ne '' && $mono ne '0' && $mono ne 'infinity') {
 	my $secs = $mono =~ /^\d+$/ ? $mono/1000000
 				    : &timespan_to_seconds($mono);
-	push(@next, time() - &system_uptime() + $secs) if ($secs);
+	push(@next, time() - &monotonic_now() + $secs) if ($secs);
 	}
 @next = sort { $a <=> $b } @next;
 $t->{'next'} = $next[0] if ($t->{'active'} eq 'active');
@@ -409,9 +409,14 @@ if ($path) {
 return $t;
 }
 
-# system_uptime() -> seconds since boot
-sub system_uptime
+# monotonic_now() -> seconds on the monotonic clock, which systemd uses for
+# timers relative to boot. Unlike /proc/uptime, it stops while the system
+# is suspended.
+sub monotonic_now
 {
+my $t = eval { require Time::HiRes;
+	       Time::HiRes::clock_gettime(Time::HiRes::CLOCK_MONOTONIC()) };
+return $t if ($t);
 my $u = &read_file_contents('/proc/uptime');
 return $u =~ /^([\d.]+)/ ? $1 : 0;
 }
