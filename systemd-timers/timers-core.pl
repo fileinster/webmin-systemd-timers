@@ -683,6 +683,180 @@ if ($p eq 'yearly') {
 return undef;
 }
 
+# builder_to_calendars(&fields) -> list of calendar expressions. Like
+# builder_to_calendar, but a cron line can need two expressions (cron runs
+# when either the day of month or the weekday matches, systemd needs
+# both). Returns an empty list if the fields are incomplete or invalid;
+# for cron lines $CRON_ERROR then says why.
+sub builder_to_calendars
+{
+my ($f) = @_;
+if (($f->{'preset'} || '') eq 'cron') {
+	return cron_to_calendar($f->{'cron'});
+	}
+my $e = builder_to_calendar($f);
+return defined($e) ? ($e) : ();
+}
+
+our $CRON_ERROR;
+
+# cron_error() -> why the last cron line could not be converted, if it
+# could not
+sub cron_error
+{
+return $CRON_ERROR;
+}
+
+our %CRON_FIELDS = (
+	'minute' => [ 0, 59 ], 'hour' => [ 0, 23 ], 'mday' => [ 1, 31 ],
+	'month' => [ 1, 12 ], 'wday' => [ 0, 7 ] );
+our @CRON_MONTHS = qw(jan feb mar apr may jun jul aug sep oct nov dec);
+our @CRON_DAYS = qw(sun mon tue wed thu fri sat);
+our %CRON_SPECIAL = (
+	'@yearly' => '0 0 1 1 *', '@annually' => '0 0 1 1 *',
+	'@monthly' => '0 0 1 * *', '@weekly' => '0 0 * * 0',
+	'@daily' => '0 0 * * *', '@midnight' => '0 0 * * *',
+	'@hourly' => '0 * * * *' );
+
+# cron_to_calendar(cron-line) -> list of equivalent calendar expressions,
+# or an empty list with $CRON_ERROR set
+sub cron_to_calendar
+{
+my ($line) = @_;
+$CRON_ERROR = undef;
+$line = '' if (!defined($line));
+$line =~ s/^\s+//; $line =~ s/\s+$//;
+if ($line eq '') {
+	$CRON_ERROR = $text{'cron_eempty'};
+	return ();
+	}
+if ($line =~ /^@/) {
+	if (lc($line) eq '@reboot') {
+		$CRON_ERROR = $text{'cron_ereboot'};
+		return ();
+		}
+	$line = $CRON_SPECIAL{lc($line)};
+	if (!$line) {
+		$CRON_ERROR = $text{'cron_especial'};
+		return ();
+		}
+	}
+my @f = split(/\s+/, $line);
+if (@f != 5) {
+	$CRON_ERROR = textf('cron_efields', scalar(@f));
+	return ();
+	}
+my %v;
+my @names = ('minute', 'hour', 'mday', 'month', 'wday');
+for (my $i = 0; $i < 5; $i++) {
+	my $r = cron_field($names[$i], $f[$i]);
+	if (!$r) {
+		$CRON_ERROR = textf('cron_efield', $f[$i],
+				    $text{'cron_'.$names[$i]});
+		return ();
+		}
+	$v{$names[$i]} = $r;
+	}
+
+my $time = cron_fmt($v{'hour'}).':'.cron_fmt($v{'minute'}).':00';
+my $date = '*-'.cron_fmt($v{'month'}).'-'.cron_fmt($v{'mday'});
+my $mdayall = $v{'mday'}->{'all'};
+my $wdayall = $v{'wday'}->{'all'};
+my $dow;
+if (!$wdayall) {
+	# Weekdays in systemd's order, Monday first, with ranges
+	my %on = map { ($_ % 7, 1) } @{$v{'wday'}->{'values'}};
+	my @order = (1, 2, 3, 4, 5, 6, 0);
+	my @parts;
+	for (my $i = 0; $i < 7; $i++) {
+		next if (!$on{$order[$i]});
+		my $j = $i;
+		$j++ while ($j+1 < 7 && $on{$order[$j+1]});
+		my ($a, $b) = map { ucfirst($CRON_DAYS[$order[$_]]) } ($i, $j);
+		push(@parts, $j - $i >= 2 ? "$a..$b" :
+			     $j > $i ? "$a,$b" : $a);
+		$i = $j;
+		}
+	$dow = join(',', @parts);
+	}
+if ($mdayall || $wdayall) {
+	return (($dow ? "$dow " : '')."$date $time");
+	}
+# Both restricted: cron runs if either matches
+my $anyday = '*-'.cron_fmt($v{'month'}).'-*';
+return ("$date $time", "$dow $anyday $time");
+}
+
+# cron_field(name, text) -> { all => 1 } or { values => [ ... ],
+# step => n, start => n } for a cron field, or undef if invalid
+sub cron_field
+{
+my ($name, $t) = @_;
+my ($min, $max) = @{$CRON_FIELDS{$name}};
+my @names = $name eq 'month' ? @CRON_MONTHS :
+	    $name eq 'wday' ? @CRON_DAYS : ();
+my $base = $name eq 'month' ? 1 : 0;
+$t = lc($t);
+for (my $i = 0; $i < @names; $i++) {
+	$t =~ s/\b$names[$i]\b/$i+$base/ge;
+	}
+return { all => 1 } if ($t eq '*');
+if ($t =~ /^\*\/(\d+)$/ && $1 > 0) {
+	# Every n, from the start of the range
+	return { values => [ map { $min + $_*$1 }
+			     (0 .. int(($max-$min)/$1)) ],
+		 start => $min, step => $1 };
+	}
+my %vals;
+foreach my $item (split(/,/, $t)) {
+	$item =~ /^(\*|\d+)(?:-(\d+))?(?:\/(\d+))?$/ || return undef;
+	my ($a, $b, $step) = ($1, $2, $3);
+	return undef if (defined($step) && $step < 1);
+	if ($a eq '*') {
+		return undef if (defined($b));
+		($a, $b) = ($min, $max);
+		}
+	# "5/10" means every 10 starting from 5
+	$b = defined($b) ? $b : defined($step) ? $max : $a;
+	$step ||= 1;
+	return undef if ($a < $min || $b > $max || $a > $b);
+	for (my $n = $a; $n <= $b; $n += $step) {
+		$vals{$n} = 1;
+		}
+	}
+return undef if (!%vals);
+if ($name eq 'wday' && $vals{7}) {
+	delete($vals{7});
+	$vals{0} = 1;
+	}
+my @v = sort { $a <=> $b } keys %vals;
+# Every weekday is the same as any weekday
+return { all => 1 } if ($name eq 'wday' && @v == 7);
+return { values => \@v };
+}
+
+# cron_fmt(&field) -> systemd form of a cron field: *, 00/15, 01..05, 1,15
+sub cron_fmt
+{
+my ($f) = @_;
+return '*' if ($f->{'all'});
+return sprintf('%02d/%d', $f->{'start'}, $f->{'step'}) if ($f->{'step'});
+my @v = @{$f->{'values'}};
+my @parts;
+for (my $i = 0; $i < @v; $i++) {
+	my $j = $i;
+	$j++ while ($j+1 < @v && $v[$j+1] == $v[$j] + 1);
+	if ($j - $i >= 2) {
+		push(@parts, sprintf('%02d..%02d', $v[$i], $v[$j]));
+		}
+	else {
+		push(@parts, map { sprintf('%02d', $v[$_]) } ($i .. $j));
+		}
+	$i = $j;
+	}
+return join(',', @parts);
+}
+
 # calendar_to_builder(expr) -> &fields for the builder, recognising the
 # expressions builder_to_calendar produces (plus common shorthands).
 # Anything else comes back as preset "custom".

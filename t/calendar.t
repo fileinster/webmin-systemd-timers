@@ -90,15 +90,49 @@ foreach my $e (sort keys %desc) {
 	is(describe_calendar($e), $desc{$e}, "describe $e");
 	}
 
+# Cron lines
+my %cron = (
+	'30 2 * * *'        => [ '*-*-* 02:30:00' ],
+	'*/15 * * * *'      => [ '*-*-* *:00/15:00' ],
+	'0 */2 * * *'       => [ '*-*-* 00/2:00:00' ],
+	'0 9-17 * * 1-5'    => [ 'Mon..Fri *-*-* 09..17:00:00' ],
+	'0 9 * * mon,wed,FRI' => [ 'Mon,Wed,Fri *-*-* 09:00:00' ],
+	'0 9 * * 6,0'       => [ 'Sat,Sun *-*-* 09:00:00' ],
+	'0 9 * * 7'         => [ 'Sun *-*-* 09:00:00' ],
+	'0 9 * * 0-6'       => [ '*-*-* 09:00:00' ],
+	'0 0 1 * *'         => [ '*-*-01 00:00:00' ],
+	'0 0 1,15 jan-mar *' => [ '*-01..03-01,15 00:00:00' ],
+	'5,10 4 * * *'      => [ '*-*-* 04:05,10:00' ],
+	'0 12 1 * 1'        => [ '*-*-01 12:00:00', 'Mon *-*-* 12:00:00' ],
+	'1-10/3 * * * *'    => [ '*-*-* *:01,04,07,10:00' ],
+	'@daily'            => [ '*-*-* 00:00:00' ],
+	'@hourly'           => [ '*-*-* *:00:00' ],
+	'@weekly'           => [ 'Sun *-*-* 00:00:00' ],
+	);
+foreach my $c (sort keys %cron) {
+	is_deeply([ cron_to_calendar($c) ], $cron{$c}, "cron $c");
+	}
+foreach my $bad ('', '* * * *', '60 * * * *', '* 24 * * *', '* * 0 * *',
+		 '* * * 13 *', '* * * * 8', '5-1 * * * *', 'x * * * *',
+		 '*/0 * * * *', '@reboot', '@sometimes') {
+	is_deeply([ cron_to_calendar($bad) ], [ ], "invalid cron '$bad'");
+	ok(cron_error(), "error message for '$bad'");
+	}
+is_deeply([ builder_to_calendars({ preset => 'cron', cron => '0 3 * * *' }) ],
+	  [ '*-*-* 03:00:00' ], 'cron through the builder');
+is_deeply([ builder_to_calendars({ preset => 'daily', time => '03:00' }) ],
+	  [ '*-*-* 03:00:00' ], 'other presets through the list builder');
+
 # Every expression the builder produces is valid for systemd
 SKIP: {
-	skip 'systemd-analyze not available', scalar(@cases)
+	my @exprs = ((map { $_->[1] } @cases), map { @$_ } values %cron);
+	skip 'systemd-analyze not available', scalar(@exprs)
 		if (system('systemd-analyze --version >/dev/null 2>&1') != 0);
-	foreach my $c (@cases) {
-		my $out = `systemd-analyze calendar '$c->[1]' 2>&1`;
+	foreach my $e (@exprs) {
+		my $out = `systemd-analyze calendar '$e' 2>&1`;
 		my ($r) = parse_analyze_calendar($out);
 		ok($r && !$r->{'error'} && $r->{'normalized'},
-		   "systemd accepts $c->[1]");
+		   "systemd accepts $e");
 		}
 	}
 
