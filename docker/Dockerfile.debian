@@ -7,7 +7,7 @@ FROM ${BASE}
 ENV container=docker DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends systemd systemd-sysv dbus libpam-systemd \
+ && apt-get install -y --no-install-recommends systemd systemd-sysv dbus libpam-systemd iproute2 \
         curl ca-certificates perl util-linux procps \
  && curl -fsSL -o /tmp/setup-repos.sh \
         https://raw.githubusercontent.com/webmin/webmin/master/setup-repos.sh \
