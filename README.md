@@ -1,9 +1,80 @@
 # Webmin Systemd Timers
 
-A Webmin module for managing systemd timers through an easy-to-use interface.
+A [Webmin](https://webmin.com) module for managing **systemd timers**, the
+modern replacement for cron jobs, without needing to remember unit file
+syntax.
 
-This project is under active development.
+- **See every timer at a glance**: each schedule is shown in plain language
+  ("Every weekday at 08:30", "Every 15 minutes") with the next run, the
+  result of the last run, and whether it starts at boot.
+- **Create timers in one form**: type a command as you would in a terminal,
+  pick a schedule, done. The matching `.service` file is written for you.
+  Or point a timer at a service that already exists.
+- **Schedules you can trust**: choose a preset (every few minutes, hourly,
+  daily, weekly, monthly, yearly) or type any calendar expression. Every
+  schedule is checked by `systemd-analyze` as you type, with the next five
+  run times shown.
+- **Every timer option**: calendar and relative triggers (after boot,
+  repeat every N after the last run, ...), catch-up of missed runs,
+  random delays, accuracy, waking from suspend, and more. Options the
+  host's systemd is too old for are hidden. Anything else can be changed
+  by editing the unit files directly, checked with `systemd-analyze verify`.
+- **Run now, view logs, clone, turn on/off, delete**, for one timer or many.
+- **Package timers are safe to change**: changes to timers that come with
+  packages go into override files in `/etc`, survive upgrades, and can be
+  reverted with one click. Package timers can be turned off or blocked
+  (masked), but not deleted.
+- **Per-user timers**: manage the timers of individual users
+  (`systemctl --user`), and turn on lingering so they keep running when the
+  user is logged out.
+
+## Requirements
+
+- Webmin 2.000 or later
+- Linux with systemd 239 or later (RHEL/Alma/Rocky 8+, Debian 10+,
+  Ubuntu 20.04+, Fedora, openSUSE, Arch, ...)
+
+## Installation
+
+1. Download `systemd-timers-<version>.wbm.gz` from the
+   [latest release](https://github.com/fileinster/webmin-systemd-timers/releases/latest).
+2. In Webmin, go to **Webmin → Webmin Configuration → Webmin Modules**.
+3. Choose **From uploaded file** (or **From ftp or http URL** with the
+   release asset's URL), and click **Install Module**.
+
+The module appears under **System → Systemd Timers**. If it is not listed,
+refresh the menu (**Refresh Modules** in the Webmin menu).
+
+## Configuration
+
+Under **Module Config** you can choose:
+
+- which users' timers are listed: users with timers or a running session
+  (default), every user above the minimum UID, or none
+- the lowest UID treated as a regular user (default 1000)
+- whether new timers catch up on missed runs by default
+- the shell used to run commands (default `/bin/sh`)
+- how many log lines are shown
+
+## How commands are stored
+
+A command typed into the form is stored in the service as
+
+```ini
+ExecStart=/bin/sh -c '<your command>'
+```
+
+with systemd's `%` specifiers and `$` expansion escaped, so the command
+behaves exactly as it would in a terminal: pipes, redirects, `&&`,
+variables and multiple lines all work. Files created by the module start
+with a `# Created by the Webmin systemd-timers module` comment.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to set up the development
+environment and how changes are released.
 
 ## License
 
-BSD 3-Clause. See [LICENSE](LICENSE).
+BSD 3-Clause, the same as Webmin. See [LICENSE](LICENSE).
