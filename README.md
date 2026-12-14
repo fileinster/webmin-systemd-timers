@@ -38,14 +38,32 @@ syntax.
 
 ## Installation
 
-1. Download `systemd-timers-<version>.wbm.gz` from the
-   [latest release](https://github.com/fileinster/webmin-systemd-timers/releases/latest).
-2. In Webmin, go to **Webmin → Webmin Configuration → Webmin Modules**.
-3. Choose **From uploaded file** (or **From ftp or http URL** with the
-   release asset's URL), and click **Install Module**.
+Install straight from GitHub, without downloading anything first:
+
+1. In Webmin, go to **Webmin → Webmin Configuration → Webmin Modules**.
+2. Choose **From ftp or http URL** and enter:
+   ```
+   https://github.com/fileinster/webmin-systemd-timers/releases/latest/download/systemd-timers.wbm.gz
+   ```
+3. Click **Install Module**.
 
 The module appears under **System → Systemd Timers**. If it is not listed,
 refresh the menu (**Refresh Modules** in the Webmin menu).
+
+To **upgrade**, install from the same URL again. It always points to the
+latest release, and your settings are kept.
+
+To install a **specific version**, use its URL from the
+[releases page](https://github.com/fileinster/webmin-systemd-timers/releases),
+for example `.../releases/download/v0.1.0/systemd-timers-0.1.0.wbm.gz`.
+
+From the command line on the server, the same can be done with:
+
+```sh
+curl -fsSL -o /tmp/systemd-timers.wbm.gz \
+  https://github.com/fileinster/webmin-systemd-timers/releases/latest/download/systemd-timers.wbm.gz
+/usr/share/webmin/install-module.pl /tmp/systemd-timers.wbm.gz   # /usr/libexec/webmin on RHEL-like systems
+```
 
 ## Configuration
 
