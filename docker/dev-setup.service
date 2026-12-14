@@ -1,0 +1,13 @@
+[Unit]
+Description=Register the systemd-timers module with Webmin for development
+Before=webmin.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+PassEnvironment=WEBMIN_PASSWORD
+ExecStart=/usr/local/sbin/dev-setup.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

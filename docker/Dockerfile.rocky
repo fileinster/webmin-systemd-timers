@@ -1,0 +1,20 @@
+# Webmin on Rocky Linux 8 (systemd 239), the oldest supported systemd.
+ARG BASE=rockylinux:8
+FROM ${BASE}
+
+ENV container=docker
+
+RUN dnf install -y systemd curl perl util-linux procps-ng \
+ && curl -fsSL -o /tmp/setup-repos.sh \
+        https://raw.githubusercontent.com/webmin/webmin/master/setup-repos.sh \
+ && sh /tmp/setup-repos.sh -f \
+ && dnf install -y webmin \
+ && dnf clean all && rm -f /tmp/setup-repos.sh
+
+COPY docker/dev-setup.sh /usr/local/sbin/dev-setup.sh
+COPY docker/dev-setup.service /etc/systemd/system/dev-setup.service
+RUN chmod 755 /usr/local/sbin/dev-setup.sh \
+ && systemctl enable dev-setup.service webmin.service
+
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]
