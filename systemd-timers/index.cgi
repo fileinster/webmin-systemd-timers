@@ -125,4 +125,34 @@ print &ui_form_columns_table(
 	$show eq 'all' ? $text{'index_none'} : $text{'index_nonefilter'},
 	);
 
+# The buttons act on the ticked timers, so they stay disabled until at
+# least one is ticked
+my $tip = $text{'index_tickfirst'};
+$tip =~ s/[\\']/\\$&/g;
+print <<EOF;
+<script type='text/javascript'>
+(function() {
+function stUpdateMass()
+{
+var forms = document.querySelectorAll('form[action\$="mass.cgi"]');
+for (var f = 0; f < forms.length; f++) {
+	var any = forms[f].querySelector('input[name="d"]:checked');
+	var btns = forms[f].querySelectorAll('[name="run"], [name="enable"], ' +
+					     '[name="disable"], [name="delete"]');
+	for (var i = 0; i < btns.length; i++) {
+		btns[i].disabled = !any;
+		btns[i].title = any ? '' : '$tip';
+		}
+	}
+}
+document.addEventListener('change', stUpdateMass, true);
+// "Select all" and "Invert selection" change boxes without a change event
+document.addEventListener('click', function() {
+	setTimeout(stUpdateMass, 0);
+	}, true);
+stUpdateMass();
+})();
+</script>
+EOF
+
 &ui_print_footer("/", $text{'index'});

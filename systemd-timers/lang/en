@@ -19,6 +19,7 @@ index_nosched=No schedule
 index_none=There are no timers yet.
 index_nonefilter=No timers match this filter.
 index_run=Run now
+index_tickfirst=Tick one or more timers first
 index_enable=Turn on
 index_disable=Turn off
 index_delete=Delete
