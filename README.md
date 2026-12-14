@@ -8,8 +8,9 @@ syntax.
   ("Every weekday at 08:30", "Every 15 minutes") with the next run, the
   result of the last run, and whether it starts at boot.
 - **Create timers in one form**: type a command as you would in a terminal,
-  pick a schedule, done. The matching `.service` file is written for you.
-  Or point a timer at a service that already exists.
+  pick a schedule, done. The matching `.service` file is written for you,
+  and shown with its own Edit button on the timer's page. Or point a timer
+  at a service that already exists.
 - **Schedules you can trust**: choose a preset (every few minutes, hourly,
   daily, weekly, monthly, yearly), paste a **cron schedule** such as
   `*/15 9-17 * * 1-5` to have it converted, or type any calendar
