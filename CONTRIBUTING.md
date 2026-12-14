@@ -18,21 +18,27 @@ requests are all welcome.
 
 ## Development environment
 
-You need Docker with Compose. The module directory is mounted into the
-container, so changes show up on the next page load without rebuilding.
+You need [Podman](https://podman.io) (recommended) or Docker. Compose is
+not required. The module directory is mounted into the container, so
+changes show up on the next page load without rebuilding.
 
 ```sh
-docker compose up -d --build debian    # Debian 12, systemd 252
-# open https://localhost:10000 and log in as root / webmin-dev
+docker/run-dev.sh debian    # Debian 12, systemd 252: https://localhost:10000
+docker/run-dev.sh rocky8    # Rocky Linux 8, systemd 239: https://localhost:10001
 ```
 
-The `rocky8` service runs Rocky Linux 8 with systemd 239, the oldest
-supported version, on port 10001. Other Debian-family releases can be
-tried with `DEBIAN_BASE=ubuntu:24.04 docker compose up -d --build debian`.
+Log in as root with the password `webmin-dev` (set `WEBMIN_PASSWORD` to
+change it). Other Debian-family releases can be tried with, for example,
+`docker/run-dev.sh debian ubuntu:24.04`. Remove a container with
+`podman rm -f webmin-st-debian`.
+
+Podman runs systemd containers without extra privileges. With Docker the
+script runs the container privileged, which systemd needs there. If you
+prefer Compose, `docker compose up -d --build debian` (or `rocky8`) does
+the same using `compose.yaml`.
 
 Each container has a user `alice` with lingering turned on, for trying out
-per-user timers. Set `WEBMIN_PASSWORD` to use a different password. The
-ports are only bound to localhost.
+per-user timers. The ports are only bound to localhost.
 
 ## Checks
 
