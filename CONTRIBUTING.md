@@ -1,7 +1,9 @@
 # Contributing
 
 Thanks for helping improve this module! Bug reports, feature ideas and pull
-requests are all welcome.
+requests are all welcome. Everyone taking part is expected to follow the
+[Code of Conduct](CODE_OF_CONDUCT.md). Please report security problems
+privately, as described in [SECURITY.md](SECURITY.md), not in an issue.
 
 ## Layout
 
@@ -67,13 +69,26 @@ Webmin:
 
 ## Commits, pull requests and releases
 
-- Work on a branch, and open a pull request against `main`. Pull requests
-  need a review from a maintainer before they are merged.
+- `main` is protected: all changes arrive through pull requests. Fork the
+  repository, work on a branch, and open a pull request against `main`.
+- Before a pull request is merged:
+  - a maintainer other than its author must approve it, after its last
+    push
+  - the CI checks and the PR title check must pass
+  - every review conversation must be resolved
+  - the branch must be up to date with `main` (use **Update branch**)
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for
   commit messages and PR titles, for example
   `feat(schedule): add a quarterly preset` or
-  `fix(save): keep comments in override files`. PRs are squash-merged, so
-  the PR title becomes the commit on `main` and is checked by CI.
+  `fix(save): keep comments in override files`.
+- Most PRs are squash-merged: the PR title becomes the commit on `main`,
+  and you stay its author. A PR whose commits are each a tidy Conventional
+  Commit may instead be rebase-merged, so that each gets its own changelog
+  entry.
+- Leave **Allow edits by maintainers** ticked, so small fixes can be made
+  on your branch without a round trip.
+- The first time you contribute, a maintainer has to approve the CI run
+  before it starts.
 - Versions follow [Semantic Versioning](https://semver.org/).
   [release-please](https://github.com/googleapis/release-please) keeps a
   release PR open that collects the changes, bumps the version in

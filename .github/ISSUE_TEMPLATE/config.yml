@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/fileinster/webmin-systemd-timers/security/advisories/new
+    about: Please report security problems privately, not as a public issue.
+  - name: Ask a question
+    url: https://github.com/fileinster/webmin-systemd-timers/discussions
+    about: Questions about using the module are welcome in Discussions.
