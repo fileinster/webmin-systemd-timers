@@ -6,7 +6,7 @@
 
 - [ ] `make test` passes
 - [ ] `make lint` passes
-- [ ] Tried in the Docker environment (`docker compose up -d --build debian`)
+- [ ] Tried in the development container (`./docker/run-dev.sh debian`, with Podman or Docker)
 
 ## Checklist
 
