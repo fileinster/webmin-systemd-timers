@@ -1,7 +1,12 @@
-name: PR title
+name: PR conventions
 
-# Pull requests are squash-merged, so the title becomes the commit message
-# on main. It must follow Conventional Commits for release-please.
+# Pull requests are usually squash-merged, so the title becomes the commit
+# message on main. It must follow Conventional Commits for release-please.
+#
+# Branches created in this repository must be named type/description, like
+# feat/quarterly-preset. GitHub's own branch name rules need a paid plan,
+# so this check does the job, and the "Protect main" ruleset requires it.
+# Branches in forks are the contributor's own business and are not checked.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
@@ -16,3 +21,28 @@ jobs:
       - uses: amannn/action-semantic-pull-request@v6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  branch-name:
+    name: Branch name
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the branch name
+        env:
+          BRANCH: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "Branch from a fork: not checked."
+            exit 0
+          fi
+          types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+          if printf '%s' "$BRANCH" | grep -Eq "^(($types)/[a-z0-9][a-z0-9._-]*|dependabot/.+|release-please--.+)$"; then
+            echo "Branch name '$BRANCH' is fine."
+          else
+            echo "::error::Branch name '$BRANCH' does not follow the convention."
+            echo "Name branches type/short-description, in lower case, for example"
+            echo "feat/quarterly-preset or fix/override-comments. The type is one of:"
+            echo "$types" | tr '|' ' '
+            exit 1
+          fi
