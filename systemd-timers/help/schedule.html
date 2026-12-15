@@ -1,0 +1,27 @@
+<header>Calendar schedules</header>
+
+<p>Pick how often the job should run, and fill in the details. Below each
+schedule you will see a description and the next times it will run, so you
+can check it is right before saving. A timer can have several schedules; it
+runs whenever any of them is due.</p>
+
+<p>For anything the choices do not cover, pick <b>Custom expression</b> and
+type a systemd calendar expression. Its format is
+<tt>DayOfWeek Year-Month-Day Hour:Minute:Second</tt>, where any part can be
+<tt>*</tt> for "any", a list like <tt>1,15</tt>, a range like
+<tt>Mon..Fri</tt>, or a repetition like <tt>*:0/10</tt> (every 10 minutes).
+Some examples:</p>
+
+<table>
+<tr><td><tt>hourly</tt>, <tt>daily</tt>, <tt>weekly</tt>, <tt>monthly</tt></td>
+    <td>Shorthands, at midnight or on the hour</td></tr>
+<tr><td><tt>Mon..Fri 08:30</tt></td><td>Weekdays at 8:30am</td></tr>
+<tr><td><tt>*-*-1,15 12:00</tt></td><td>The 1st and 15th of each month at noon</td></tr>
+<tr><td><tt>*:0/10</tt></td><td>Every 10 minutes</td></tr>
+<tr><td><tt>Sat *-*-1..7 04:00</tt></td><td>The first Saturday of each month at 4am</td></tr>
+<tr><td><tt>*-*-* 09:00 Europe/London</tt></td><td>9am London time, whatever this server's time zone</td></tr>
+</table>
+
+<p>The full syntax is described in <tt>man systemd.time</tt>.</p>
+
+<footer>

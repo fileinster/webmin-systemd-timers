@@ -1,0 +1,18 @@
+<header>Systemd Timers</header>
+
+<p>A <b>timer</b> tells systemd to start a job at certain times, such as every
+night at 3am, every 15 minutes, or ten minutes after the computer boots. It is
+the modern replacement for cron jobs.</p>
+
+<p>Each timer starts a <b>service</b>, which holds the command to run. When you
+create a timer here and type a command, the service is created for you.</p>
+
+<p>The list shows each timer's schedule in plain language, when it will run
+next, and whether its last run succeeded. Click a timer's name to see more,
+run it straight away, read its log messages, or change it.</p>
+
+<p>Timers that came with a software package can be changed too. Your changes
+are kept in a separate override file, so package upgrades do not undo them,
+and you can always revert to the package's settings.</p>
+
+<footer>

@@ -1,0 +1,25 @@
+# Webmin with systemd as PID 1, for trying out and testing the module.
+# Build args pick the distribution, eg. debian:12 (systemd 252),
+# debian:11 (247), ubuntu:20.04 (245) or ubuntu:24.04 (255).
+ARG BASE=debian:12
+FROM ${BASE}
+
+ENV container=docker DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends systemd systemd-sysv dbus libpam-systemd \
+        curl ca-certificates perl util-linux procps \
+ && curl -fsSL -o /tmp/setup-repos.sh \
+        https://raw.githubusercontent.com/webmin/webmin/master/setup-repos.sh \
+ && sh /tmp/setup-repos.sh -f \
+ && apt-get install -y --install-recommends webmin \
+ && apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/setup-repos.sh
+
+COPY docker/dev-setup.sh /usr/local/sbin/dev-setup.sh
+COPY docker/dev-setup.service /etc/systemd/system/dev-setup.service
+RUN chmod 755 /usr/local/sbin/dev-setup.sh \
+ && systemctl enable dev-setup.service webmin.service \
+ && rm -f /var/webmin/miniserv.pid
+
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

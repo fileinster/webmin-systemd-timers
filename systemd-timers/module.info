@@ -1,0 +1,8 @@
+desc=Systemd Timers
+longdesc=Create, schedule, run, review and remove systemd timers, for the whole system or for individual users.
+category=system
+os_support=*-linux
+depends=2.000
+# x-release-please-start-version
+version=0.0.0
+# x-release-please-end

@@ -1,0 +1,8 @@
+line1=Display options,11
+user_timers=Manage per-user timers,1,1-For users with timers or a running session,2-For every user with a UID in range,0-No&#44; system timers only
+min_uid=Lowest UID treated as a regular user,0,6
+view_log_lines=Log lines shown on a timer's page,0,5
+log_lines=Default number of lines on the logs page,0,5
+line2=New timers,11
+default_persistent=Catch up on missed runs by default,1,1-Yes,0-No
+shell=Shell that runs commands,0,20
