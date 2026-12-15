@@ -71,6 +71,10 @@ Webmin:
 
 - `main` is protected: all changes arrive through pull requests. Fork the
   repository, work on a branch, and open a pull request against `main`.
+- Name branches `type/short-description` in lower case, using the
+  Conventional Commits types, for example `feat/quarterly-preset` or
+  `fix/override-comments`. A check enforces this for branches in this
+  repository; branches in forks are not checked.
 - Before a pull request is merged:
   - a maintainer other than its author must approve it, after its last
     push
