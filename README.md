@@ -89,6 +89,45 @@ behaves exactly as it would in a terminal: pipes, redirects, `&&`,
 variables and multiple lines all work. Files created by the module start
 with a `# Created by the Webmin systemd-timers module` comment.
 
+## How this module was built
+
+**This module was written with AI.** The code, tests and documentation
+were written by Claude, Anthropic's AI model, working in Claude Code. The
+maintainer decided what the module should do and how it should behave,
+tried it out, and asked for changes. The maintainer has not reviewed
+every line of the code personally.
+
+It runs as root inside Webmin and writes systemd unit files, so please
+weigh that before you install it. This is what has been done to make it
+trustworthy:
+
+- **It uses Webmin's own building blocks**: the `ui_*` functions for
+  every page, `ReadParse` and Webmin's referer checks for every form, and
+  Webmin's action log for every change.
+- **227 automated tests** cover reading and writing unit files, schedule
+  and cron conversion, time spans and command quoting. CI runs them, and
+  checks that every script compiles, on each pull request (`make test`,
+  `make lint`).
+- **Tested as root in a browser on Debian 12 (systemd 252) and Rocky
+  Linux 8 (systemd 239)**: creating, running, editing, deleting and
+  cloning timers, overriding and reverting timers from packages, and
+  per-user timers. These browser tests were run during development, using
+  the containers in `docker/`; they are not yet part of the repository.
+- **Per-user files are written as that user.** The module drops to the
+  user's account before touching files in their home directory, so a
+  user cannot trick it into overwriting system files with a symlink. This
+  was tested with a symlink to `/etc/shadow`.
+- **Every schedule is checked by systemd itself** (`systemd-analyze`)
+  before it is saved. Unit files of system timers edited by hand through
+  the module are checked with `systemd-analyze verify` before they are
+  saved.
+
+Review is very welcome, especially from people who know Webmin's
+internals or systemd well. Please report bugs as
+[issues](https://github.com/fileinster/webmin-systemd-timers/issues),
+and security problems privately, as described in
+[SECURITY.md](SECURITY.md).
+
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. See
