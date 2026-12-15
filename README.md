@@ -93,7 +93,9 @@ with a `# Created by the Webmin systemd-timers module` comment.
 
 Bug reports, ideas and pull requests are welcome. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up the development
-environment and how changes are released.
+environment and how changes are released, and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Please report security problems
+privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
